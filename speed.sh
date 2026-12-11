@@ -606,17 +606,25 @@ cloudflare_test() {
             printf "%.2f ms", (n % 2 ? v[int(n / 2)] : (v[n / 2 - 1] + v[n / 2]) / 2) }')
     dl=$(cf_direction "$flag" down)
     up=$(cf_direction "$flag" up)
-    printf "%-18s%-12s%-8s%-15s%-15s%-12s\n" " $label" "${latency:---}" "--" \
+    printf "%-18s%-12s%-15s%-15s%s\n" " $label" "${latency:---}" \
         "$( [[ -n "$dl" ]] && echo "$dl Mbps" || echo N/A )" \
-        "$( [[ -n "$up" ]] && echo "$up Mbps" || echo N/A )" "Cloudflare $colo${loc:+ ($loc)}"
+        "$( [[ -n "$up" ]] && echo "$up Mbps" || echo N/A )" "$colo${loc:+ ($loc)}"
 }
 
 # Cloudflare picks the nearest edge itself, so there is one row per IP version.
-# These rows are left out of the averages, which cover the Ookla servers only.
-cloudflare_speed() {
+# The section runs before the Ookla and iperf3 tests and stays out of their
+# averages.
+cloudflare_section() {
+    echo " Cloudflare Speedtest"
+    next
+    printf "%-18s%-12s%-15s%-15s%s\n" " Network" "Latency" "DL Speed" "UP Speed" "Edge"
+    if [[ "$IPV4_AVAILABLE" != true && "$IPV6_AVAILABLE" != true ]]; then
+        echo " No IPv4 or IPv6 connectivity detected."
+        return
+    fi
     head -c "$CF_MAX_CHUNK" /dev/urandom > "$RUN_DIR/cf_upload.bin" 2>/dev/null
-    if [[ "$IPV4_AVAILABLE" == true ]]; then cloudflare_test -4 "Cloudflare IPv4"; fi
-    if [[ "$IPV6_AVAILABLE" == true ]]; then cloudflare_test -6 "Cloudflare IPv6"; fi
+    if [[ "$IPV4_AVAILABLE" == true ]]; then cloudflare_test -4 "IPv4"; fi
+    if [[ "$IPV6_AVAILABLE" == true ]]; then cloudflare_test -6 "IPv6"; fi
     rm -f "$RUN_DIR"/cf_upload*.bin "$RUN_DIR"/cf_stream_*
 }
 
@@ -624,7 +632,6 @@ speed() {
     reset_statistics
     RATE_LIMITED=false
     speed_test '' 'Nearest'
-    cloudflare_speed
     echo
     local server_ids name
     while IFS='|' read -r server_ids name; do
@@ -1355,6 +1362,8 @@ run_speed_sh() {
     next
     case "$MODE" in
         iperf)
+            cloudflare_section
+            next
             install_iperf || return 1
             iperf_speed
             next
@@ -1362,6 +1371,8 @@ run_speed_sh() {
             ;;
         routing) routing_test ;;
         speed)
+            cloudflare_section
+            next
             install_speedtest || return 1
             speed
             next
