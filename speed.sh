@@ -806,7 +806,7 @@ get_runs_counter() {
     local counter
     counter=$(wget -T 5 -t 1 -qO- https://runs.nws.sh/)
 
-    if [[ -n "$counter" ]]; then
+    if [[ "$counter" =~ ^[0-9]+$ ]]; then
         echo " Total Script Runs  : $(_green "$counter")"
     fi
 }
