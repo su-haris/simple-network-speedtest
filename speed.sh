@@ -584,7 +584,7 @@ cf_direction() {
 }
 
 cloudflare_test() {
-    local flag="$1" label="$2" trace colo loc latency dl up
+    local flag="$1" label="$2" trace colo loc latency jitter dl up
     if ! _exists curl; then
         printf "%-18s%s\n" " $label" "SKIPPED - curl is not installed"
         return
@@ -596,17 +596,20 @@ cloudflare_test() {
         printf "%-18s%s\n" " $label" "FAILED - Cloudflare is unreachable"
         return
     fi
-    # Latency is the median TCP connect time over ten requests.
-    latency=$(for _ in 1 2 3 4 5 6 7 8 9 10; do
+    # Over ten TCP connect times: latency is the median, jitter the mean
+    # difference between consecutive samples, as Cloudflare's own test reports.
+    read -r latency jitter < <(for _ in 1 2 3 4 5 6 7 8 9 10; do
             curl "$flag" -s -o /dev/null --max-time 5 -w '%{time_connect}\n' \
                 "$CF_SPEED_URL/__down?bytes=0" < /dev/null
         done | awk '$1 > 0 {v[n++] = $1 * 1000} END {
             if (!n) exit
+            for (i = 1; i < n; i++) d += (v[i] > v[i-1] ? v[i] - v[i-1] : v[i-1] - v[i])
             for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) if (v[j] < v[i]) {t = v[i]; v[i] = v[j]; v[j] = t}
-            printf "%.2f ms", (n % 2 ? v[int(n / 2)] : (v[n / 2 - 1] + v[n / 2]) / 2) }')
+            printf "%.2f %.2f\n", (n % 2 ? v[int(n / 2)] : (v[n / 2 - 1] + v[n / 2]) / 2), (n > 1 ? d / (n - 1) : 0) }')
     dl=$(cf_direction "$flag" down)
     up=$(cf_direction "$flag" up)
-    printf "%-18s%-12s%-15s%-15s%s\n" " $label" "${latency:---}" \
+    latency=${latency:+$latency ms} jitter=${jitter:+$jitter ms}
+    printf "%-18s%-12s%-10s%-15s%-15s%s\n" " $label" "${latency:---}" "${jitter:---}" \
         "$( [[ -n "$dl" ]] && echo "$dl Mbps" || echo N/A )" \
         "$( [[ -n "$up" ]] && echo "$up Mbps" || echo N/A )" "$colo${loc:+ ($loc)}"
 }
@@ -617,7 +620,7 @@ cloudflare_test() {
 cloudflare_section() {
     echo " Cloudflare Speedtest"
     next
-    printf "%-18s%-12s%-15s%-15s%s\n" " Network" "Latency" "DL Speed" "UP Speed" "Edge"
+    printf "%-18s%-12s%-10s%-15s%-15s%s\n" " Network" "Latency" "Jitter" "DL Speed" "UP Speed" "Edge"
     echo
     if [[ "$IPV4_AVAILABLE" != true && "$IPV6_AVAILABLE" != true ]]; then
         echo " No IPv4 or IPv6 connectivity detected."
