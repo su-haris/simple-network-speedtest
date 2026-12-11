@@ -162,24 +162,24 @@ speed_locations() {
     case "$REGION" in
         india) cat <<'SERVERS'
 15171|Mumbai, MH
-6879|Mumbai, MH
+15171,64429,73041|Mumbai, MH
 33603|Pune, MH
 12939|Hyderabad, AP/TL
 52216|Bangalore, KA
 7379|Bangalore, KA
 35402|Mangalore, KA
-67859|Chennai, TN
+73039,37352|Chennai, TN
 9286|Coimbatore, TN
-34444|Madurai, TN
+10195,34444|Madurai, TN
 10112|Kochi, KL
-29372|Kochi, KL
+10112,29372|Kochi, KL
 62260|Trivandrum, KL
 12221|Kolkata, WB
 16273|Ahmedabad, GJ
-47162|Jaipur, RJ
+6893,47162|Jaipur, RJ
 36668|Lucknow, UP
 29658|Delhi, DL
-10020|Gurgaon, HR
+9930,10020|Gurgaon, HR
 49231|Patna, BH
 60294|Aizawl, MZ
 SERVERS
@@ -193,7 +193,7 @@ SERVERS
 68983|Hong Kong, CN
 |
 16749|Ho Chi Minh, VN
-2552|Hanoi, VN
+12773,2552|Hanoi, VN
 8990|Bangkok, TH
 7167|Manila, PH
 |
@@ -209,7 +209,7 @@ SERVERS
 32238|Karachi, PK
 51628|Islamabad, PK
 54919|Kathmandu, NP
-60180|Colombo, SL
+12329,60180|Colombo, SL
 30815|Dhaka, BD
 |
 6430|Novosibirsk, RU
@@ -218,12 +218,12 @@ SERVERS
 4317|Tehran, IR
 17336|Dubai, AE
 1733|Jeddah, SA
-3151|Istanbul, TR
+31851,3151|Istanbul, TR
 SERVERS
             ;;
         middle-east) cat <<'SERVERS'
 1692|Abu Dhabi, AE
-22129|Dubai, AE
+69177,22129|Dubai, AE
 34240|Fujairah, AE
 1717|Muscat, OM
 11271|Seeb, OM
@@ -241,13 +241,13 @@ SERVERS
 |
 4317|Tehran, IR
 39247|Baghdad, IQ
-27570|Beirut, LB
+11383,27570|Beirut, LB
 54384|Nicosia, CY
 38212|Tel Aviv, IL
 31160|Amman, JO
 41251|Cairo, EG
-34283|Cairo, EG
-3151|Istanbul, TR
+16744,34283|Cairo, EG
+31851,3151|Istanbul, TR
 SERVERS
             ;;
         na) cat <<'SERVERS'
@@ -255,7 +255,7 @@ SERVERS
 28801|Calgary, AB
 1493|Winnipeg, MB
 53393|Toronto, ON
-46416|Montreal, QC
+4393,46416,16754|Montreal, QC
 |
 36817|New York, NY
 32493|Ashburn, VA
@@ -276,26 +276,25 @@ SERVERS
 27746|Phoenix, AZ
 34840|Los Angeles, CA
 49365|San Jose, CA
-58291|Spokane, WA
-6199|Seattle, WA
+70068|Seattle, WA
 |
 3499|Hermosillo, MX
 7945|Guadalajara, MX
-54754|Mexico City, MX
+11550|Mexico City, MX
 SERVERS
             ;;
         sa) cat <<'SERVERS'
-21568|Sao Paulo, BR
+77228,21568|Sao Paulo, BR
 3065|Rio, BR
 21836|Salvador, BR
 5181|Buenos, AR
-46678|Buenos, AR
+13964,46678|Buenos, AR
 58966|Cordoba, AR
 58822|Rosario, AR
-20212|Montevideo, UY
+26532,20212|Montevideo, UY
 8017|Santiago, CL
 21436|Santiago, CL
-3455|Lima, PE
+73674,3455|Lima, PE
 4992|Lima, PE
 21800|Quito, EC
 49339|Caracas, VE
@@ -303,8 +302,8 @@ SERVERS
 SERVERS
             ;;
         eu) cat <<'SERVERS'
-31183|London, UK
-23968|Manchester, UK
+30376,55137,35057|London, UK
+57115,73571,67541|Manchester, UK
 38092|Dublin, IE
 37363|Amsterdam, NL
 61933|Paris, FR
@@ -318,28 +317,28 @@ SERVERS
 50771|Frankfurt, DE
 55665|Berlin, DE
 12777|Vienna, AT
-7842|Budapest, HU
-23123|Krakow, PL
+1697,28951|Budapest, HU
+7175|Krakow, PL
 4166|Warsaw, PL
 29259|Lviv, UA
-73217|Kyiv, UA
+30813,31125|Kyiv, UA
 45318|Bucharest, RO
 11500|Timisoara, RO
 22669|Helsinki, FI
-34024|Stockholm, SE
-31861|Oslo, NO
+45936,34441,75545|Stockholm, SE
+12919,76357|Oslo, NO
 31851|Istanbul, TR
 SERVERS
             ;;
         au) cat <<'SERVERS'
-18473|Brisbane
+15134,18473|Brisbane
 44735|Sydney
 12492|Sydney
 15136|Perth
 12494|Perth
-43024|Melbourne
+12491,43024|Melbourne
 12491|Melbourne
-13277|Adelaide
+15135,13277|Adelaide
 18711|Canberra
 |
 4953|Auckland
@@ -348,32 +347,32 @@ SERVERS
 SERVERS
             ;;
         africa) cat <<'SERVERS'
-2962|Cape Town, ZA
+1270,2962|Cape Town, ZA
 1491|Cape Town, ZA
-21570|Johannesburg, ZA
-56612|Harare, ZW
+23147,21570|Johannesburg, ZA
+69004,56612|Harare, ZW
 28816|Maputo, MZ
 7755|Antananarivo, MG
 3846|Darusalaam, TZ
-8402|Nairobi, KE
+14389,8402|Nairobi, KE
 48973|Addis Ababa, ET
-34283|Cairo, EG
-26790|Alexandria, EG
+16744,34283|Cairo, EG
+15495,26790|Alexandria, EG
 54524|Rabat, MA
-15631|Algiers, DZ
-33159|Lagos, NG
+10432,15631|Algiers, DZ
+2617,33159|Lagos, NG
 SERVERS
             ;;
         iran) cat <<'SERVERS'
 4317|Tehran
-21031|Tehran
+18512,21031|Tehran
 19534|Tehran
-43844|Tehran
+61326,43844|Tehran
 10076|Mashhad
 22295|Mashhad
 22297|Shiraz
 22245|Isfahan
-9888|Tabriz
+22243,9888|Tabriz
 SERVERS
             ;;
         russia) cat <<'SERVERS'
@@ -405,22 +404,22 @@ SERVERS
 13039|Jakarta
 11118|Jakarta
 |
-5065|Bandung
+7580,5065|Bandung
 32223|Bekasi
-63223|Bogor
+46176,63223|Bogor
 40832|Malang
-47972|Semarang
+45463,47972|Semarang
 46091|Surabaya
 24587|Yogyakarta
 |
 59117|Banda Aceh
-61882|Medan
-50465|Palembang
+39334,61882|Medan
+68558,50465|Palembang
 53101|Pekanbaru
 |
-46113|Makassar
-45520|Depok
-47361|Tangerang
+71064,46113|Makassar
+71478,45520|Depok
+71476,47361|Tangerang
 SERVERS
             ;;
         china) cat <<'SERVERS'
@@ -449,7 +448,7 @@ SERVERS
 32155|CM - Kwai Chung
 37639|CM - Hong Kong
 37695|CU - Hong Kong
-28912|Hong Kong
+13538,28912|Hong Kong
 44745|Hong Kong
 SERVERS
             ;;
@@ -488,13 +487,13 @@ SERVERS
 14237|Miami, US
 46120|New York, US
 46143|Toronto, CA
-54754|Mexico City, MX
+11550|Mexico City, MX
 |
 37536|London, UK
 72877|Amsterdam, NL
 61933|Paris, FR
 35692|Frankfurt, DE
-37249|Warsaw, PL
+32927,4166,57735|Warsaw, PL
 11494|Bucharest, RO
 46685|Moscow, RU
 |
