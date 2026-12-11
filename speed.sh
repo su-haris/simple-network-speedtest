@@ -516,10 +516,118 @@ SERVERS
     esac
 }
 
+CF_SPEED_URL="https://speed.cloudflare.com"
+CF_STREAMS=6                 # parallel connections per direction
+CF_TARGET_SECONDS=10         # aim for this long per direction
+CF_MAX_CHUNK=25000000        # largest request; Cloudflare refuses 100 MB and many odd sizes
+CF_MAX_BYTES=2000000000      # cap on data per direction
+
+now_ms() {
+    local t
+    if [[ -n "$EPOCHREALTIME" ]]; then
+        t=${EPOCHREALTIME/[.,]/}
+        echo "${t:0:${#t}-3}"
+    else
+        t=$(date +%s%N)
+        if [[ "$t" =~ ^[0-9]+$ ]]; then echo "${t:0:${#t}-6}"; else echo "$(( $(date +%s) * 1000 ))"; fi
+    fi
+}
+
+# Spread $3 requests of $4 bytes in direction $2 (down or up) over up to
+# $CF_STREAMS connections. Prints "<Mbps> <elapsed ms>", or nothing on failure.
+cf_transfer() {
+    local flag="$1" direction="$2" chunks="$3" size="$4" streams=$CF_STREAMS
+    local i j start elapsed limit urls
+    local args=(-s -o /dev/null --connect-timeout 10)
+    local url="$CF_SPEED_URL/__down?bytes=$size" field=size_download
+    if [[ "$direction" == up ]]; then
+        local body="$RUN_DIR/cf_upload_$size.bin"
+        [[ -s "$body" ]] || head -c "$size" "$RUN_DIR/cf_upload.bin" > "$body"
+        url="$CF_SPEED_URL/__up" field=size_upload
+        args+=(--data-binary "@$body")
+    fi
+    (( chunks < streams )) && streams=$chunks
+    limit=$(( CF_TARGET_SECONDS * 3 + 15 ))
+    rm -f "$RUN_DIR"/cf_stream_*
+    start=$(now_ms)
+    for (( i = 0; i < streams; i++ )); do
+        urls=()
+        # Give each connection its share of the requests so it is reused.
+        for (( j = i; j < chunks; j += streams )); do urls+=("$url"); done
+        timeout "$limit" curl "$flag" "${args[@]}" -w "%{$field} %{http_code}\n" "${urls[@]}" \
+            < /dev/null > "$RUN_DIR/cf_stream_$i" 2>/dev/null &
+    done
+    wait
+    elapsed=$(( $(now_ms) - start ))
+    awk -v ms="$elapsed" '$2 == 200 {bytes += $1} END {
+        if (bytes > 0 && ms > 0) printf "%.2f %d\n", bytes * 8 / ms / 1000, ms }' "$RUN_DIR"/cf_stream_*
+}
+
+# Measure one direction. Single requests of growing size estimate the line
+# speed, then the main run is sized to last about $CF_TARGET_SECONDS.
+cf_direction() {
+    local flag="$1" direction="$2" size mbps ms plan
+    for size in 1000000 10000000 "$CF_MAX_CHUNK"; do
+        read -r mbps ms < <(CF_STREAMS=1 cf_transfer "$flag" "$direction" 1 "$size")
+        [[ -z "$mbps" ]] && return 1
+        (( ms >= 1000 )) && break
+    done
+    # Requests big enough to keep each connection busy, but about two per
+    # connection so that reuse pays off.
+    read -r size plan < <(awk -v mbps="$mbps" -v secs="$CF_TARGET_SECONDS" -v streams="$CF_STREAMS" \
+        -v max_chunk="$CF_MAX_CHUNK" -v max_bytes="$CF_MAX_BYTES" 'BEGIN {
+            total = mbps * 1000000 / 8 * secs; if (total > max_bytes) total = max_bytes
+            # Cloudflare refuses many request sizes; use those its own test uses.
+            want = total / (streams * 2)
+            chunk = 1000000; if (want >= 10000000) chunk = 10000000; if (want >= max_chunk) chunk = max_chunk
+            n = int(total / chunk); if (n < streams) n = streams
+            print chunk, n }')
+    read -r mbps ms < <(cf_transfer "$flag" "$direction" "$plan" "$size")
+    echo "$mbps"
+}
+
+cloudflare_test() {
+    local flag="$1" label="$2" trace colo loc latency dl up
+    if ! _exists curl; then
+        printf "%-18s%s\n" " $label" "SKIPPED - curl is not installed"
+        return
+    fi
+    trace=$(curl "$flag" -s --max-time 10 "$CF_SPEED_URL/cdn-cgi/trace" < /dev/null)
+    colo=$(sed -n 's/^colo=//p' <<< "$trace")
+    loc=$(sed -n 's/^loc=//p' <<< "$trace")
+    if [[ -z "$colo" ]]; then
+        printf "%-18s%s\n" " $label" "FAILED - Cloudflare is unreachable"
+        return
+    fi
+    # Latency is the median TCP connect time over ten requests.
+    latency=$(for _ in 1 2 3 4 5 6 7 8 9 10; do
+            curl "$flag" -s -o /dev/null --max-time 5 -w '%{time_connect}\n' \
+                "$CF_SPEED_URL/__down?bytes=0" < /dev/null
+        done | awk '$1 > 0 {v[n++] = $1 * 1000} END {
+            if (!n) exit
+            for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) if (v[j] < v[i]) {t = v[i]; v[i] = v[j]; v[j] = t}
+            printf "%.2f ms", (n % 2 ? v[int(n / 2)] : (v[n / 2 - 1] + v[n / 2]) / 2) }')
+    dl=$(cf_direction "$flag" down)
+    up=$(cf_direction "$flag" up)
+    printf "%-18s%-12s%-8s%-15s%-15s%-12s\n" " $label" "${latency:---}" "--" \
+        "$( [[ -n "$dl" ]] && echo "$dl Mbps" || echo N/A )" \
+        "$( [[ -n "$up" ]] && echo "$up Mbps" || echo N/A )" "Cloudflare $colo${loc:+ ($loc)}"
+}
+
+# Cloudflare picks the nearest edge itself, so there is one row per IP version.
+# These rows are left out of the averages, which cover the Ookla servers only.
+cloudflare_speed() {
+    head -c "$CF_MAX_CHUNK" /dev/urandom > "$RUN_DIR/cf_upload.bin" 2>/dev/null
+    if [[ "$IPV4_AVAILABLE" == true ]]; then cloudflare_test -4 "Cloudflare IPv4"; fi
+    if [[ "$IPV6_AVAILABLE" == true ]]; then cloudflare_test -6 "Cloudflare IPv6"; fi
+    rm -f "$RUN_DIR"/cf_upload*.bin "$RUN_DIR"/cf_stream_*
+}
+
 speed() {
     reset_statistics
     RATE_LIMITED=false
     speed_test '' 'Nearest'
+    cloudflare_speed
     echo
     local server_ids name
     while IFS='|' read -r server_ids name; do
