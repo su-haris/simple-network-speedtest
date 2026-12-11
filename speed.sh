@@ -1191,7 +1191,7 @@ run_speed_sh() {
     get_system_info 2>/dev/null
     # stdout is the tee pipe, so clear the controlling terminal directly
     if [[ -w /dev/tty ]]; then
-        clear > /dev/tty 2>/dev/null || true
+        clear 2>/dev/null > /dev/tty || true
     fi
     print_intro
     next
