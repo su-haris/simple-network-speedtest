@@ -5,7 +5,8 @@ Your Reliable Script for Comprehensive Network Performance Testing.
 ## Features
    - System Overview: Quick snapshot of your device's core hardware components like CPU, RAM, Disk and more.
    - Network Overview: Detailed information including your protocol type (IPv4/v6), ISP, geographical location and other network-based data.
-   - Comprehensive Speedtest: Perform an all-encompassing speedtest using the renowned Ookla speedtest.net service to servers around the world, presenting metrics such as speed, latency and packet loss.
+   - Comprehensive Speedtest: Perform an all-encompassing speedtest using the renowned Ookla speedtest.net service to servers around the world, presenting metrics such as speed, latency and packet loss. Each location has backup servers, tried in turn if one is down.
+   - Cloudflare Speedtest: Measure download, upload, latency and jitter to your nearest Cloudflare edge over IPv4 and IPv6, run before the speedtest and iperf3 tests.
    - Global High Speedtest: Check your ISPs performance with 10G+ servers across the world.
    - Regional Speedtest: Get a regional perspective towards your network performance with tests targeted towards specific parts of the world, currently including:
       - North America
@@ -508,7 +509,8 @@ Russia      : https://result.nws.sh/r/1726589517_CS2RMK_RUSSIA.txt <br>
 ## Bandwidth Usage 
 The script usually takes around 10-15 minutes to complete execution.\
 Data usage is hard to estimate since it is completely dependant on the connection and location.\
-However, below is a very rough estimate - based on a few tests on different networks.
+However, below is a very rough estimate - based on a few tests on different networks.\
+The Cloudflare test adds up to 2GB each way per IP version (8GB at most) on top of these figures.
 
 | Port Speed (DL/UL) | Data Used | Country | Test Region 
 |--|--|--|--|

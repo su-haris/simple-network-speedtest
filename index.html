@@ -615,7 +615,11 @@
           geographical location and other network-based data.</li>
         <li><strong>Comprehensive Speedtest:</strong> Perform an all-encompassing speedtest using the renowned Ookla
           speedtest.net service to servers around the world, presenting metrics such as speed, latency and packet loss.
+          Each location has backup servers, tried in turn if one is down.
         </li>
+        <li><span style="color: var(--neon-purple);">(NEW)</span> <strong>Cloudflare Speedtest:</strong> Measure
+          download, upload, latency and jitter to your nearest Cloudflare edge over IPv4 and IPv6, run before the
+          speedtest and iperf3 tests.</li>
         <li><strong>iperf3 Network Test:</strong> Run iperf3 send/receive benchmarks against public servers across
           US, EU, and APAC with per-server DL/UL speed and latency.</li>
         <li><strong>Ping &amp; Routing Test:</strong> Test network routing and latency to various destinations worldwide
@@ -1148,7 +1152,8 @@ Result             : https://result.nws.sh/r/1726635083_P6NU18_NA.txt
       <h2>Bandwidth Usage</h2>
       <p>The script usually takes around 10-15 minutes to complete execution for global speedtest. Data usage is hard to
         estimate since it is completely dependant on the connection and location.</p>
-      <p>However, below is a very rough estimate based on a few tests on different networks:</p>
+      <p>However, below is a very rough estimate based on a few tests on different networks. The Cloudflare test adds
+        up to 2GB each way per IP version (8GB at most) on top of these figures:</p>
 
       <table>
         <thead>
