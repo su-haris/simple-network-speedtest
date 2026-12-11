@@ -52,7 +52,7 @@ speed_test() {
     local node_name="$2" log="$RUN_DIR/speedtest.log" status=0
     local args=(--progress=no --accept-license --accept-gdpr)
     [[ -n "$1" ]] && args+=("--server-id=$1")
-    "$SPEEDTEST_CMD" "${args[@]}" > "$log" 2>&1 || status=$?
+    "$SPEEDTEST_CMD" "${args[@]}" < /dev/null > "$log" 2>&1 || status=$?
 
     if [[ "$node_name" == Nearest ]]; then
         local isp
@@ -1033,7 +1033,7 @@ routing_ping_test() {
 }
 
 routing_get_as_path() {
-    timeout 30 mtr -wz -c 3 "$1" 2>/dev/null | awk '
+    timeout 30 mtr -wz -c 3 "$1" < /dev/null 2>/dev/null | awk '
         {for (i=1; i<=NF; i++) if ($i ~ /^AS[0-9]+$/ && !seen[$i]++) path=path (path ? " " : "") $i}
         END {print path}'
 }
@@ -1090,7 +1090,7 @@ iperf_direction_test() {
     for attempt in 1 2 3; do
         port=$(shuf -i "$ports" -n 1) || return 1
         status=0
-        output=$(timeout 15 "$IPERF_CMD" "$flags" -c "$url" -p "$port" -P 8 "${direction[@]}" 2>/dev/null) || status=$?
+        output=$(timeout 15 "$IPERF_CMD" "$flags" -c "$url" -p "$port" -P 8 "${direction[@]}" < /dev/null 2>/dev/null) || status=$?
         result=$(awk '/\[SUM\]/ && /receiver/ {line=$0} END {print line}' <<< "$output")
         if (( status == 0 )) && [[ "$output" != *error* ]] && awk 'NF >= 8 && $6 ~ /^[0-9]+([.][0-9]+)?$/ && $6+0 > 0 {ok=1} END {exit !ok}' <<< "$result"; then
             echo "$result"
