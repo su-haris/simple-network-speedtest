@@ -6,4 +6,9 @@ services:
       # Only nginx on this host should reach the counter.
       - "127.0.0.1:2141:8000"
     volumes:
-      - ./counter.txt:/app/counter.txt
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

@@ -1,2 +1,3 @@
 *.pyc
 counter.txt
+flask_app/data/
