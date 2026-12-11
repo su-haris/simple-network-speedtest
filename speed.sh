@@ -1187,7 +1187,8 @@ iperf_speed() {
 
 run_speed_sh() {
     start_time=$(date +%s)
-    get_system_info
+    # Probes such as sysctl fail noisily in containers; keep that out of the report.
+    get_system_info 2>/dev/null
     # stdout is the tee pipe, so clear the controlling terminal directly
     if [[ -w /dev/tty ]]; then
         clear > /dev/tty 2>/dev/null || true
