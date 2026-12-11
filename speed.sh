@@ -48,28 +48,34 @@ next() {
     printf '%75s\n' '' | tr ' ' '-'
 }
 
-speed_test() {
-    local node_name="$2" log="$RUN_DIR/speedtest.log" status=0
+# Seconds one speedtest attempt may run before it counts as failed.
+SPEEDTEST_TIMEOUT=120
+# Most server IDs tried for one location before it is reported as failed.
+SPEEDTEST_MAX_ATTEMPTS=3
+
+# Run one speedtest against a server ID (empty for the nearest server).
+# Returns 0 and sets ST_* on success, 2 when the IP is rate limited, and 1
+# with ST_ERROR set on any other failure.
+speedtest_attempt() {
+    local log="$RUN_DIR/speedtest.log" status=0
     local args=(--progress=no --accept-license --accept-gdpr)
     [[ -n "$1" ]] && args+=("--server-id=$1")
-    "$SPEEDTEST_CMD" "${args[@]}" < /dev/null > "$log" 2>&1 || status=$?
+    timeout "$SPEEDTEST_TIMEOUT" "$SPEEDTEST_CMD" "${args[@]}" < /dev/null > "$log" 2>&1 || status=$?
 
-    if [[ "$node_name" == Nearest ]]; then
-        local isp
-        isp=$(sed -n 's/.*ISP: *//p' "$log")
-        echo -e "\n ISP: $(_blue "$isp") \n"
-    fi
+    ST_ISP=$(sed -n 's/.*ISP: *//p' "$log")
     if grep -q 'Limit reached' "$log"; then
-        printf "%-18s%s\n" " $node_name" "FAILED - IP has been rate limited. Try again after 1 hour."
-        return
+        return 2
+    fi
+    if (( status == 124 )); then
+        ST_ERROR="FAILED - timed out"
+        return 1
     fi
     if (( status != 0 )); then
-        printf "%-18s%s\n" " $node_name" "FAILED"
-        return
+        ST_ERROR="FAILED"
+        return 1
     fi
 
-    local dl up latency loss server dl_data up_data
-    IFS='|' read -r dl up latency loss server dl_data up_data < <(awk '
+    IFS='|' read -r ST_DL ST_UP ST_LATENCY ST_LOSS ST_SERVER ST_DL_DATA ST_UP_DATA < <(awk '
         function gb(v, u) {
             gsub(/[()]/, "", u)
             if (u == "GB") return v
@@ -103,14 +109,55 @@ speed_test() {
         /Server:/ {server=$0; sub(/^.*Server: */, "", server); sub(/ *\(.*/, "", server)}
         END {printf "%s|%s|%s|%s|%s|%s|%s\n", dl,up,latency,loss,server,dl_data,up_data}
     ' "$log")
-    if [[ ! "$dl" =~ ^[0-9]+([.][0-9]+)?$ || ! "$up" =~ ^[0-9]+([.][0-9]+)?$ || -z "$latency" || -z "$dl_data" || -z "$up_data" ]]; then
-        printf "%-18s%s\n" " $node_name" "N/A - unrecognized result"
-        return
+    if [[ ! "$ST_DL" =~ ^[0-9]+([.][0-9]+)?$ || ! "$ST_UP" =~ ^[0-9]+([.][0-9]+)?$ ||
+          -z "$ST_LATENCY" || -z "$ST_DL_DATA" || -z "$ST_UP_DATA" ]]; then
+        ST_ERROR="N/A - unrecognized result"
+        return 1
     fi
-    printf "%-18s%-12s%-8s%-15s%-15s%-12s\n" " $node_name" "$latency" "${loss:-N/A}" "$dl Mbps" "$up Mbps" "$server"
-    record_statistics "$dl" "$up" "$dl_data" "$up_data"
 }
 
+# Test one location. $1 lists server IDs separated by commas, tried in order
+# until one succeeds; it is empty for the nearest server.
+speed_test() {
+    local node_name="$2" ids=() id attempt=0 result
+    if [[ "$RATE_LIMITED" == true ]]; then
+        printf "%-18s%s\n" " $node_name" "SKIPPED - IP is rate limited"
+        return
+    fi
+    IFS=',' read -r -a ids <<< "$1"
+    (( ${#ids[@]} == 0 )) && ids=('')
+
+    ST_ERROR="FAILED"
+    for id in "${ids[@]:0:$SPEEDTEST_MAX_ATTEMPTS}"; do
+        attempt=$((attempt + 1))
+        result=0
+        speedtest_attempt "$id" || result=$?
+        if [[ "$node_name" == Nearest ]]; then
+            echo -e "\n ISP: $(_blue "$ST_ISP") \n"
+        fi
+        (( result == 0 || result == 2 )) && break
+    done
+
+    if (( result == 2 )); then
+        # Every further request would also be refused, so stop testing.
+        RATE_LIMITED=true
+        printf "%-18s%s\n" " $node_name" "FAILED - IP has been rate limited. Try again after 1 hour."
+        return
+    fi
+    if (( result != 0 )); then
+        printf "%-18s%s\n" " $node_name" "$ST_ERROR"
+        return
+    fi
+    # Mark results served by a backup server so dead primaries are noticed.
+    (( attempt > 1 )) && ST_SERVER="$ST_SERVER ↻"
+    printf "%-18s%-12s%-8s%-15s%-15s%-12s\n" " $node_name" "$ST_LATENCY" "${ST_LOSS:-N/A}" \
+        "$ST_DL Mbps" "$ST_UP Mbps" "$ST_SERVER"
+    record_statistics "$ST_DL" "$ST_UP" "$ST_DL_DATA" "$ST_UP_DATA"
+}
+
+# Each line is "<server IDs>|<location>". List backup IDs after the primary,
+# separated by commas ("17336,69177|Dubai, AE"); they are tried in order when
+# the one before fails. A line holding only "|" prints a blank separator.
 speed_locations() {
     case "$REGION" in
         india) cat <<'SERVERS'
@@ -471,14 +518,15 @@ SERVERS
 
 speed() {
     reset_statistics
+    RATE_LIMITED=false
     speed_test '' 'Nearest'
     echo
-    local server_id name
-    while IFS='|' read -r server_id name; do
-        if [[ -z "$server_id" ]]; then
+    local server_ids name
+    while IFS='|' read -r server_ids name; do
+        if [[ -z "$server_ids" ]]; then
             echo
         else
-            speed_test "$server_id" "$name"
+            speed_test "$server_ids" "$name"
         fi
     done < <(speed_locations)
     finalize_statistics
@@ -1308,7 +1356,7 @@ require_commands() {
     case "$MODE" in
         routing) commands+=(mtr timeout) ;;
         iperf) commands+=(timeout shuf) ;;
-        speed) commands+=(tar chmod) ;;
+        speed) commands+=(tar chmod timeout) ;;
     esac
     for cmd in "${commands[@]}"; do
         if ! _exists "$cmd"; then
