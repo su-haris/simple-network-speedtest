@@ -162,13 +162,13 @@ speed_locations() {
     case "$REGION" in
         india) cat <<'SERVERS'
 15171|Mumbai, MH
-15171,64429,73041|Mumbai, MH
+64429,73041,15171|Mumbai, MH
 33603|Pune, MH
 12939|Hyderabad, AP/TL
 52216|Bangalore, KA
 7379|Bangalore, KA
 35402|Mangalore, KA
-73039,37352|Chennai, TN
+64426,73039,71705|Chennai, TN
 9286|Coimbatore, TN
 10195,34444|Madurai, TN
 10112|Kochi, KL
@@ -231,7 +231,7 @@ SERVERS
 6193|Doha, QA
 51669|Lusail, QA
 17574|Manama, BH
-52650|Rifa, BH
+52650,60954|Riffa, BH
 25444|Kuwait, KW
 3290|Kuwait, KW
 1402|Riyadh, SA
@@ -268,7 +268,7 @@ SERVERS
 15869|Minneapolis, MN
 34707|Chicago, IL
 15062|Cleveland, OH
-1773|Albuquerque, NM
+67606,10056,77140|Albuquerque, NM
 56839|Denver, CO
 10162|Portland, OR
 64643|Las Vegas, NV
@@ -289,7 +289,7 @@ SERVERS
 21836|Salvador, BR
 5181|Buenos, AR
 13964,46678|Buenos, AR
-58966|Cordoba, AR
+58966,58819|Cordoba, AR
 58822|Rosario, AR
 26532,20212|Montevideo, UY
 8017|Santiago, CL
@@ -298,7 +298,7 @@ SERVERS
 4992|Lima, PE
 21800|Quito, EC
 49339|Caracas, VE
-44095|Bogota, CO
+44095,76792,15018|Bogota, CO
 SERVERS
             ;;
         eu) cat <<'SERVERS'
@@ -310,19 +310,19 @@ SERVERS
 61301|Marseille, FR
 14979|Madrid, ES
 1695|Barcelona, ES
-29467|Lisbon, PT
+60452,48096|Lisbon, PT
 3243|Rome, IT
 7839|Milan, IT
 23969|Zurich, CH
 50771|Frankfurt, DE
-55665|Berlin, DE
+75868,73633,74786|Berlin, DE
 12777|Vienna, AT
 1697,28951|Budapest, HU
 7175|Krakow, PL
 4166|Warsaw, PL
 29259|Lviv, UA
 30813,31125|Kyiv, UA
-45318|Bucharest, RO
+11494,15004,52801|Bucharest, RO
 11500|Timisoara, RO
 22669|Helsinki, FI
 45936,34441,75545|Stockholm, SE
@@ -445,9 +445,7 @@ SERVERS
 59387|CT - NingBo
 60794|CM - Guangzhou
 |
-32155|CM - Kwai Chung
 37639|CM - Hong Kong
-37695|CU - Hong Kong
 13538,28912|Hong Kong
 44745|Hong Kong
 SERVERS
@@ -481,13 +479,13 @@ SERVERS
 9591|Chennai, IN
 61281|Mumbai, IN
 |
-1782|Seattle, US
+8864,70068|Seattle, US
 34840|Los Angeles, US
 22288|Dallas, US
 14237|Miami, US
 46120|New York, US
 46143|Toronto, CA
-11550|Mexico City, MX
+8150,11550|Mexico City, MX
 |
 37536|London, UK
 72877|Amsterdam, NL
