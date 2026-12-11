@@ -494,7 +494,6 @@ SERVERS
 35692|Frankfurt, DE
 32927,4166,57735|Warsaw, PL
 11494|Bucharest, RO
-46685|Moscow, RU
 |
 14580|Jeddah, SA
 17336|Dubai, AE
