@@ -49,7 +49,7 @@ next() {
 }
 
 # Seconds one speedtest attempt may run before it counts as failed.
-SPEEDTEST_TIMEOUT=120
+SPEEDTEST_TIMEOUT=60
 # Most server IDs tried for one location before it is reported as failed.
 SPEEDTEST_MAX_ATTEMPTS=3
 
