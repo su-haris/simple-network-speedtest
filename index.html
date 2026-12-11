@@ -434,6 +434,11 @@
       color: var(--text-secondary);
     }
 
+    .wallet-address.copied {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
     .wallet-note {
       font-size: 0.7rem;
       color: var(--text-muted);
@@ -1344,6 +1349,36 @@ Result             : https://result.nws.sh/r/1726635083_P6NU18_NA.txt
 
       // Insert header at the beginning of pre
       pre.insertBefore(header, pre.firstChild);
+    });
+
+    // Copy a donation address when it is clicked or activated by keyboard
+    document.querySelectorAll('.wallet-address').forEach(el => {
+      const address = el.textContent.trim();
+      el.title = 'Click to copy';
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+
+      const copy = async () => {
+        try {
+          await navigator.clipboard.writeText(address);
+          el.classList.add('copied');
+          el.textContent = 'Copied!';
+          setTimeout(() => {
+            el.classList.remove('copied');
+            el.textContent = address;
+          }, 1500);
+        } catch (err) {
+          console.error('Failed to copy:', err);
+        }
+      };
+
+      el.addEventListener('click', copy);
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          copy();
+        }
+      });
     });
   </script>
 </body>
