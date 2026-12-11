@@ -603,7 +603,7 @@ ip_info() {
         echo " ASN                : Unknown"
     fi
 
-    if [[ "$ipv4_asn" != "$as" ]]; then
+    if [[ -n "$ipv4_asn" && "$ipv4_asn" != "$as" ]]; then
         echo " ASN (IPv4)         : $(_blue "$ipv4_asn")"
     fi   
 
