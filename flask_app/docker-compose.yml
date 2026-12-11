@@ -1,8 +1,9 @@
-version: '3'
 services:
   web:
     build: .
+    restart: unless-stopped
     ports:
-      - "2141:8000"
+      # Only nginx on this host should reach the counter.
+      - "127.0.0.1:2141:8000"
     volumes:
       - ./counter.txt:/app/counter.txt
