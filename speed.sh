@@ -828,7 +828,7 @@ print_intro() {
     echo "---------------------------------- nws.sh ---------------------------------"
     echo "      A simple script to bench network performance using speedtest-cli     "
     next
-    echo " Version            : $(_green v2026.10.20)"
+    echo " Version            : $(_green v2026.12.11)"
     echo " Global Speedtest   : $(_red "wget -qO- nws.sh | bash")"
     echo " Region Speedtest   : $(_red "wget -qO- nws.sh | bash -s -- -r <region>")"
     echo " iperf3 test        : $(_red "wget -qO- nws.sh | bash -s -- -iperf")"
