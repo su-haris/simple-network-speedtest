@@ -74,7 +74,7 @@ speed_test() {
             gsub(/[()]/, "", u)
             if (u == "GB") return v
             if (u == "MB") return v/1024
-            if (u == "KB") return v/1048576
+            if (u == "KB" || u == "kB") return v/1048576
             if (u == "B") return v/1073741824
             return ""
         }
@@ -90,7 +90,7 @@ speed_test() {
             for (i=1; i<NF; i++) {
                 if ($i ~ /^[0-9]+([.][0-9]+)?$/) {
                     if ($(i+1) ~ /bps$/) speed=rate($i,$(i+1))
-                    if ($(i+1) ~ /^(GB|MB|KB|B)[)]?$/) data=gb($i,$(i+1))
+                    if ($(i+1) ~ /^(GB|MB|KB|kB|B)[)]?$/) data=gb($i,$(i+1))
                 }
             }
             if ($0 ~ /Download:/) {dl=speed; dl_data=data}
