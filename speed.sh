@@ -535,7 +535,7 @@ now_ms() {
 cf_transfer() {
     local flag="$1" direction="$2" chunks="$3" size="$4" streams=$CF_STREAMS
     local i j start elapsed limit urls
-    local args=(-s -o /dev/null --connect-timeout 10)
+    local args=(-s --connect-timeout 10)
     local url="$CF_SPEED_URL/__down?bytes=$size" field=size_download
     if [[ "$direction" == up ]]; then
         local body="$RUN_DIR/cf_upload_$size.bin"
@@ -549,8 +549,9 @@ cf_transfer() {
     start=$(now_ms)
     for (( i = 0; i < streams; i++ )); do
         urls=()
-        # Give each connection its share of the requests so it is reused.
-        for (( j = i; j < chunks; j += streams )); do urls+=("$url"); done
+        # Give each connection its share of the requests so it is reused;
+        # curl applies -o to one URL only, so pass it before each one.
+        for (( j = i; j < chunks; j += streams )); do urls+=(-o /dev/null "$url"); done
         timeout "$limit" curl "$flag" "${args[@]}" -w "%{$field} %{http_code}\n" "${urls[@]}" \
             < /dev/null > "$RUN_DIR/cf_stream_$i" 2>/dev/null &
     done
