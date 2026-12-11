@@ -1490,7 +1490,7 @@ share_result() {
     if ! _exists curl; then
         echo ' curl is not installed, Unable to share result online'
     elif share_link=$(curl -fsS --connect-timeout 15 --max-time 60 -X POST \
-        -F "file=@$RUN_DIR/network-speed.txt" -F "region=$REGION" https://result.nws.sh/upload) &&
+        -F "file=@$RUN_DIR/network-speed.txt" -F "region=$REGION" -F "mode=$MODE" https://result.nws.sh/upload) &&
         [[ "$share_link" =~ ^https?://[^[:space:]]+$ ]]; then
         echo " Result             : $share_link"
         return
