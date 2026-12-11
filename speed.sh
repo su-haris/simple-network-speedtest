@@ -618,6 +618,7 @@ cloudflare_section() {
     echo " Cloudflare Speedtest"
     next
     printf "%-18s%-12s%-15s%-15s%s\n" " Network" "Latency" "DL Speed" "UP Speed" "Edge"
+    echo
     if [[ "$IPV4_AVAILABLE" != true && "$IPV6_AVAILABLE" != true ]]; then
         echo " No IPv4 or IPv6 connectivity detected."
         return
