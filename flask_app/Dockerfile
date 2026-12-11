@@ -1,18 +1,21 @@
-# Use the official Python image as the base image
-FROM python:3.10.6
+FROM python:3.13-slim
 
-# Set the working directory inside the container
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    DATA_DIR=/data
+
 WORKDIR /app
 
-# Copy the requirements.txt file and install dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy all the files from the current directory to the container's working directory
-COPY . .
+COPY app.py .
 
-# Expose port 8000 (the port Gunicorn will use)
+# Run as an unprivileged user; the host's ./data must be owned by uid 10001.
+RUN useradd --system --uid 10001 --no-create-home runs \
+    && mkdir -p /data && chown runs /data
+USER runs
+
 EXPOSE 8000
 
-# Command to run the application with Gunicorn
-CMD ["gunicorn", "wsgi:app", "-b", "0.0.0.0:8000"]
+CMD ["gunicorn", "app:app", "--bind", "0.0.0.0:8000", "--workers", "2", "--threads", "4", "--timeout", "15", "--access-logfile", "-"]

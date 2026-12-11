@@ -535,5 +535,8 @@ However, below is a very rough estimate - based on a few tests on different netw
 ## Donations
 If you'd like to show your support or appreciation for this project, consider making a donation. Your generosity is greatly appreciated! <br><br>
 Monero      / XMR : 42whZjNSwLSZ7vtYXwUTUZd8xmNWa8EzYhfCBDYMP5jkgn3orztgUjvaZ5CCZuWqmaPgTMBRFdVASjesq3g4KWfKEEqwgbZ <br>
-Litecoin    / LTC : LRisSqwatDjNDY5Cf7QNcKKjk89riq4VbX
+Litecoin    / LTC : LRisSqwatDjNDY5Cf7QNcKKjk89riq4VbX <br>
+USDT (BEP20 · BNB Smart Chain) : 0xB9f682c7FADAC60e4bE8A2fEB5E35dDbdE692136 <br>
+USDT (TRC20 · Tron) : TSM9Y8etaasrSfhE1y8SLcrLC2P5NBTxbV <br><br>
+Send USDT only on the network listed next to its address.
 <!-- <a href="https://www.buymeacoffee.com/shsky97" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a> -->
