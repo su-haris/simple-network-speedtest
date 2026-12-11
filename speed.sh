@@ -172,7 +172,6 @@ speed_locations() {
 64426,73039,71705|Chennai, TN
 9286|Coimbatore, TN
 10195,34444|Madurai, TN
-10112|Kochi, KL
 10112,29372|Kochi, KL
 62260|Trivandrum, KL
 12221|Kolkata, WB
@@ -338,7 +337,6 @@ SERVERS
 15136|Perth
 12494|Perth
 12491,43024|Melbourne
-12491|Melbourne
 15135,13277|Adelaide
 18711|Canberra
 |
