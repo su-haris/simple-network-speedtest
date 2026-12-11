@@ -106,7 +106,8 @@ speedtest_attempt() {
             for (i=2; i<=NF; i++) if ($i == "ms" && $(i-1) ~ /^[0-9]+([.][0-9]+)?$/) {latency=$(i-1) " ms"; break}
         }
         /Packet Loss:/ {loss=($3 == "Not" ? "N/A" : $3)}
-        /Server:/ {server=$0; sub(/^.*Server: */, "", server); sub(/ *\(.*/, "", server)}
+        # Drop only the trailing "(id: N)"; sponsor names may hold brackets too.
+        /Server:/ {server=$0; sub(/^.*Server: */, "", server); sub(/ *\(id: *[0-9]+\) *$/, "", server)}
         END {printf "%s|%s|%s|%s|%s|%s|%s\n", dl,up,latency,loss,server,dl_data,up_data}
     ' "$log")
     if [[ ! "$ST_DL" =~ ^[0-9]+([.][0-9]+)?$ || ! "$ST_UP" =~ ^[0-9]+([.][0-9]+)?$ ||
