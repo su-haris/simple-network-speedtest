@@ -290,6 +290,51 @@
       color: var(--neon-blue);
     }
 
+    /* Region selector buttons */
+    .region-selector {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .region-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      background: var(--bg-tertiary);
+      color: var(--neon-blue);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 0.2rem 0.55rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      line-height: 1.4;
+    }
+
+    .region-btn:hover {
+      border-color: var(--neon-blue);
+      color: var(--neon-cyan);
+    }
+
+    .region-btn:focus-visible {
+      outline: 2px solid var(--neon-cyan);
+      outline-offset: 2px;
+    }
+
+    .region-btn.active {
+      background: var(--neon-blue);
+      color: var(--bg-primary);
+      border-color: var(--neon-cyan);
+      font-weight: 600;
+    }
+
+    .region-value.selected {
+      color: var(--neon-cyan);
+    }
+
     /* Copy button */
     .copy-btn {
       background: none;
@@ -673,12 +718,26 @@
       </div>
 
       <h3>Regional Speedtest</h3>
-      <p>region_name = <code>na</code>, <code>sa</code>, <code>eu</code>, <code>asia</code>, <code>africa</code>,
-        <code>au</code>, <code>middle-east</code>, <code>india</code>, <code>china</code>, <code>iran</code>,
-        <code>indonesia</code>, <code>russia</code>, <code>10gplus</code>
-      </p>
-      <pre><code>curl -sL nws.sh | bash -s -- -r region_name</code></pre>
-      <pre><code>wget -qO- nws.sh | bash -s -- -r region_name</code></pre>
+      <div class="region-group">
+        <div class="region-selector" role="group" aria-label="Select region for Regional Speedtest">
+          <span>region_name =</span>
+          <button type="button" class="region-btn" data-region="na" aria-pressed="false">na</button>
+          <button type="button" class="region-btn" data-region="sa" aria-pressed="false">sa</button>
+          <button type="button" class="region-btn" data-region="eu" aria-pressed="false">eu</button>
+          <button type="button" class="region-btn" data-region="asia" aria-pressed="false">asia</button>
+          <button type="button" class="region-btn" data-region="africa" aria-pressed="false">africa</button>
+          <button type="button" class="region-btn" data-region="au" aria-pressed="false">au</button>
+          <button type="button" class="region-btn" data-region="middle-east" aria-pressed="false">middle-east</button>
+          <button type="button" class="region-btn" data-region="india" aria-pressed="false">india</button>
+          <button type="button" class="region-btn" data-region="china" aria-pressed="false">china</button>
+          <button type="button" class="region-btn" data-region="iran" aria-pressed="false">iran</button>
+          <button type="button" class="region-btn" data-region="indonesia" aria-pressed="false">indonesia</button>
+          <button type="button" class="region-btn" data-region="russia" aria-pressed="false">russia</button>
+          <button type="button" class="region-btn" data-region="10gplus" aria-pressed="false">10gplus</button>
+        </div>
+        <pre><code>curl -sL nws.sh | bash -s -- -r <span class="region-value">region_name</span></code></pre>
+        <pre><code>wget -qO- nws.sh | bash -s -- -r <span class="region-value">region_name</span></code></pre>
+      </div>
 
       <h4>Example:</h4>
       <pre><code>wget -qO- nws.sh | bash -s -- -r india</code></pre>
@@ -689,11 +748,19 @@
 
       <h3>Ping &amp; Routing Test</h3>
       <p>Test network routing and latency to various global destinations with detailed path analysis.</p>
-      <p>region_name = <code>china</code>, <code>asia</code>, <code>na</code>, <code>eu</code>, <code>au</code>,
-        <code>global</code>
-      </p>
-      <pre><code>curl -sL nws.sh | bash -s -- -rt region_name</code></pre>
-      <pre><code>wget -qO- nws.sh | bash -s -- -rt region_name</code></pre>
+      <div class="region-group">
+        <div class="region-selector" role="group" aria-label="Select region for Ping and Routing Test">
+          <span>region_name =</span>
+          <button type="button" class="region-btn" data-region="china" aria-pressed="false">china</button>
+          <button type="button" class="region-btn" data-region="asia" aria-pressed="false">asia</button>
+          <button type="button" class="region-btn" data-region="na" aria-pressed="false">na</button>
+          <button type="button" class="region-btn" data-region="eu" aria-pressed="false">eu</button>
+          <button type="button" class="region-btn" data-region="au" aria-pressed="false">au</button>
+          <button type="button" class="region-btn" data-region="global" aria-pressed="false">global</button>
+        </div>
+        <pre><code>curl -sL nws.sh | bash -s -- -rt <span class="region-value">region_name</span></code></pre>
+        <pre><code>wget -qO- nws.sh | bash -s -- -rt <span class="region-value">region_name</span></code></pre>
+      </div>
 
       <h4>Examples:</h4>
       <pre><code>curl -sL nws.sh | bash -s -- -rt eu
@@ -1354,6 +1421,38 @@ Result             : https://result.nws.sh/r/1726635083_P6NU18_NA.txt
 
       // Insert header at the beginning of pre
       pre.insertBefore(header, pre.firstChild);
+    });
+
+    // Interactive region selectors update the sample commands below
+    document.querySelectorAll('.region-group').forEach(group => {
+      const buttons = group.querySelectorAll('.region-btn');
+      const values = group.querySelectorAll('.region-value');
+
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const isActive = btn.classList.contains('active');
+
+          buttons.forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-pressed', 'false');
+          });
+
+          if (isActive) {
+            values.forEach(v => {
+              v.textContent = 'region_name';
+              v.classList.remove('selected');
+            });
+          } else {
+            const region = btn.dataset.region;
+            btn.classList.add('active');
+            btn.setAttribute('aria-pressed', 'true');
+            values.forEach(v => {
+              v.textContent = region;
+              v.classList.add('selected');
+            });
+          }
+        });
+      });
     });
 
     // Copy a donation address when it is clicked or activated by keyboard
